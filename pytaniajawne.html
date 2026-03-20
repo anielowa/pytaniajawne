@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator pytań</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f5f5f7;
+      overflow: hidden;
+      color: #111;
+    }
+
+    /* Gradientowe plamy (jak w inspiracji) */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.8;
+      z-index: 0;
+      animation: float 10s ease-in-out infinite alternate;
+    }
+
+    .blob1 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, #ff7a18, #ff3d77);
+      top: 20%;
+      left: 20%;
+    }
+
+    .blob2 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #5f2cff, #00c6ff);
+      bottom: 10%;
+      right: 20%;
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-40px); }
+    }
+
+    /* Kontener */
+    .container {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 800px;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 3rem;
+      letter-spacing: 2px;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      font-weight: 300;
+      letter-spacing: 2px;
+      margin-bottom: 1.5rem;
+      opacity: 0.6;
+    }
+
+    /* Przycisk minimalistyczny */
+    button {
+      padding: 0.9rem 2rem;
+      border: none;
+      background: black;
+      color: white;
+      font-weight: 500;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: scale(1.08);
+      opacity: 0.8;
+    }
+
+    /* PYTANIE – BEZ RAMKI */
+    #question-box {
+      margin-top: 3rem;
+      font-size: 1.5rem;
+      font-weight: 300;
+      line-height: 1.6;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s ease;
+    }
+
+    #question-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Gradienty -->
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+
+  <div class="container">
+    <h1>PYTANIA JAWNE</h1>
+    <div class="subtitle">pula 2026–2028</div>
+    <button id="generate-btn">LOSUJ</button>
+    <div id="question-box"></div>
+  </div>
+
+  <script>
+    const questions = [
+"1. Motyw cierpienia niezawinionego. Omów zagadnienie na podstawie znanych Ci fragmentów Księgi Hioba. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"2. Człowiek wobec niestałości świata. Omów zagadnienie na podstawie znanych Ci fragmentów Księgi Koheleta. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"3. Wizja końca świata. Omów zagadnienie na podstawie znanych Ci fragmentów Apokalipsy św. Jana. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"4. Poświęcenie się w imię wyższych wartości. Omów zagadnienie na podstawie Mitologii (cz. I Grecja) Jana Parandowskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"5. Problematyka winy i kary. Omów zagadnienie na podstawie Mitologii (cz. I Grecja) Jana Parandowskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"6. Miłość silniejsza niż śmierć. Omów zagadnienie na podstawie Mitologii (cz. I Grecja) Jana Parandowskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"7. Heroizm jako postawa człowieka w zmaganiu się z losem. Omów zagadnienie na podstawie Iliady Homera. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"8. Prawa boskie a prawa ludzkie. Omów zagadnienie na podstawie Antygony Sofoklesa. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"9. Człowiek wobec przeznaczenia. Omów zagadnienie na podstawie Antygony Sofoklesa. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"10. Motyw cierpiącej matki. Omów zagadnienie na podstawie Lamentu świętokrzyskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"11. Motyw tańca śmierci. Omów zagadnienie na podstawie Rozmowy Mistrza Polikarpa ze Śmiercią. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"12. Średniowieczny wzorzec rycerza. Omów zagadnienie na podstawie Pieśni o Rolandzie. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"13. Moralna odpowiedzialność za czyny. Omów zagadnienie na podstawie Makbeta Williama Szekspira. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"14. Czy człowiek decyduje o własnym losie? Omów zagadnienie na podstawie Makbeta Williama Szekspira. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"15. Jaki wpływ na człowieka ma sprawowanie przez niego władzy? Omów zagadnienie na podstawie Makbeta Williama Szekspira. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"16. Czy dobra materialne czynią człowieka szczęśliwym? Omów zagadnienie na podstawie Skąpca Moliera. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"17. Przyczyny nieporozumień między rodzicami a dziećmi. Omów zagadnienie na podstawie Skąpca Moliera. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"18. Wady ludzkie w krzywym zwierciadle satyry. Omów zagadnienie na podstawie wybranych satyr Ignacego Krasickiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"19. Świat ducha a świat rozumu. Omów zagadnienie na podstawie Romantyczności Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"20. Na czym polega ludowa sprawiedliwość? Omów zagadnienie na podstawie Ballad i romansów Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"21. Losy młodzieży polskiej pod zaborami. Omów zagadnienie na podstawie Dziadów cz. III Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"22. Mesjanizm jako romantyczna idea poświęcenia. Omów zagadnienie na podstawie Dziadów cz. III Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"23. Postawy społeczeństwa polskiego wobec zaborcy. Omów zagadnienie na podstawie Dziadów cz. III Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"24. Różne postawy człowieka wobec Boga. Omów zagadnienie na podstawie Dziadów cz. III Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"25. Jakie prawdy o człowieku ujawniają jego sny albo widzenia? Omów zagadnienie na podstawie Dziadów cz. III Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"26. W jakim celu twórca nawiązuje do motywów biblijnych? Omów zagadnienie na podstawie Dziadów cz. III Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"27. Walka dobra ze złem o duszę ludzką. Omów zagadnienie na podstawie Dziadów cz. III Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"28. Czym dla człowieka może być wolność? Omów zagadnienie na podstawie Dziadów cz. III Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"29. Motyw samotności. Omów zagadnienie na podstawie Dziadów cz. III Adama Mickiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"30. Miłość – siła destrukcyjna czy motywująca do działania? Omów zagadnienie na podstawie Lalki Bolesława Prusa. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"31. Praca jako pasja człowieka. Omów zagadnienie na podstawie Lalki Bolesława Prusa. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"32. Jaką rolę w relacjach międzyludzkich odgrywają majątek i pochodzenie? Omów zagadnienie na podstawie Lalki Bolesława Prusa. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"33. Konfrontacja marzeń z rzeczywistością. Omów zagadnienie na podstawie Lalki Bolesława Prusa. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"34. Miasto – przestrzeń przyjazna czy wroga człowiekowi? Omów zagadnienie na podstawie Lalki Bolesława Prusa. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"35. Czym dla człowieka mogą być wspomnienia? Omów zagadnienie na podstawie Lalki Bolesława Prusa. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"36. Postawy odwagi i tchórzostwa. Omów zagadnienie na podstawie Potopu Henryka Sienkiewicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"37. Walka człowieka ze swoimi słabościami. Omów zagadnienie na podstawie Zbrodni i kary Fiodora Dostojewskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"38. Motyw winy i kary. Omów zagadnienie na podstawie Zbrodni i kary Fiodora Dostojewskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"39. Ile człowiek jest gotów poświęcić dla innych? Omów zagadnienie na podstawie Zbrodni i kary Fiodora Dostojewskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"40. Co może determinować ludzkie postępowanie? Omów zagadnienie na podstawie Zbrodni i kary Fiodora Dostojewskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"41. Motyw przemiany bohatera. Omów zagadnienie na podstawie Zbrodni i kary Fiodora Dostojewskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"42. Co utrudnia porozumienie między przedstawicielami różnych grup społecznych? Omów zagadnienie na podstawie Wesela Stanisława Wyspiańskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"43. Rola chłopów i inteligencji w sprawie niepodległościowej. Omów zagadnienie na podstawie Wesela Stanisława Wyspiańskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"44. Sen o Polsce czy sąd nad Polską? Omów zagadnienie na podstawie Wesela Stanisława Wyspiańskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"45. Symboliczne znaczenie widm i zjaw. Omów zagadnienie na podstawie Wesela Stanisława Wyspiańskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"46. Motyw tańca. Omów zagadnienie na podstawie Wesela Stanisława Wyspiańskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"47. Obyczaj i tradycja w życiu społeczeństwa. Omów zagadnienie na podstawie Wesela Stanisława Wyspiańskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"48. Jakie znaczenie ma tytuł dla odczytania sensu utworu? Omów zagadnienie na podstawie Przedwiośnia Stefana Żeromskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"49. Wojna i rewolucja jako źródła doświadczeń człowieka. Omów zagadnienie na podstawie Przedwiośnia Stefana Żeromskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"50. Różne wizje odbudowy Polski po odzyskaniu niepodległości. Omów zagadnienie na podstawie Przedwiośnia Stefana Żeromskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"51. Młodość jako czas kształtowania własnej tożsamości. Omów zagadnienie na podstawie Ferdydurke Witolda Gombrowicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"52. Rola autorytetu w życiu człowieka. Omów zagadnienie na podstawie Ferdydurke Witolda Gombrowicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"53. Utopijny i realny obraz rzeczywistości. Omów zagadnienie na podstawie Innego świata Gustawa Herlinga-Grudzińskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"54. Groteskowy obraz świata. Omów zagadnienie na podstawie Ferdydurke Witolda Gombrowicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"55. Człowiek wobec presji otoczenia. Omów zagadnienie na podstawie Ferdydurke Witolda Gombrowicza. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"56. „Człowiek zlagrowany” jako ofiara zbrodniczego systemu. Omów zagadnienie na podstawie opowiadań Tadeusza Borowskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"57. Jakie znaczenie ma tytuł dla odczytania sensu utworu? Omów zagadnienie na podstawie Innego świata Gustawa Herlinga-Grudzińskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"58. Konsekwencje zniewolenia człowieka. Omów zagadnienie na podstawie Innego świata Gustawa Herlinga-Grudzińskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"59. Czy możliwe jest zachowanie godności w skrajnych sytuacjach? Omów zagadnienie na podstawie Innego świata Gustawa Herlinga-Grudzińskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"60. Zagłada z perspektywy świadka i uczestnika wydarzeń w getcie. Omów zagadnienie na podstawie Zdążyć przed Panem Bogiem Hanny Krall. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"61. Walka o życie z perspektywy wojennej i powojennej. Omów zagadnienie na podstawie opowiadań Tadeusza Borowskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"62. Co skłania człowieka do poświęceń? Omów zagadnienie na podstawie Kamieni na szaniec Aleksandra Kamińskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"63. Człowiek wobec cierpienia i śmierci. Omów zagadnienie na podstawie opowiadań Tadeusza Borowskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"64. Czy możliwa jest przyjaźń w sytuacjach skrajnych? Omów zagadnienie na podstawie Kamieni na szaniec Aleksandra Kamińskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"65. Jakie postawy przyjmuje człowiek wobec zła? Omów zagadnienie na podstawie Innego świata Gustawa Herlinga-Grudzińskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"66. Czy możliwe jest zbudowanie doskonałego państwa? Omów zagadnienie na podstawie Roku 1984 George’a Orwella. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"67. Jak zachować wolność w państwie totalitarnym? Omów zagadnienie na podstawie Roku 1984 George’a Orwella. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"68. Znaczenie propagandy w państwie totalitarnym. Omów zagadnienie na podstawie Roku 1984 George’a Orwella. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"69. Nowomowa jako sposób na ograniczenie wolności człowieka. Omów zagadnienie na podstawie Roku 1984 George’a Orwella. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"70. Bunt przeciwko porządkowi społecznemu. Omów zagadnienie na podstawie Roku 1984 George’a Orwella. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"71. Konflikt pokoleń. Omów zagadnienie na podstawie Tango Sławomira Mrożka. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"72. Normy społeczne – ograniczają człowieka czy porządkują życie? Omów zagadnienie na podstawie Tanga Sławomira Mrożka. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"73. W jakim celu autor nawiązuje w swoim tekście do innego tekstu? Omów zagadnienie na podstawie Tanga Sławomira Mrożka. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"74. Miejsca ważne w życiu człowieka. Omów zagadnienie na podstawie wybranych utworów literackich z listy lektur obowiązkowych. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"75. Stan wojenny z perspektywy obcokrajowca. Omów zagadnienie na podstawie Raportu o stanie wojennym Marka Nowakowskiego. W swojej odpowiedzi uwzględnij również wybrany kontekst.",
+"76. Czym dla człowieka może być podróżowanie? Omów zagadnienie na podstawie wybranych utworów literackich z listy lektur obowiązkowych. W swojej odpowiedzi uwzględnij również wybrany kontekst."
+    ];
+
+    const questionBox = document.getElementById('question-box');
+    const button = document.getElementById('generate-btn');
+
+    function getRandomQuestion() {
+      const index = Math.floor(Math.random() * questions.length);
+      return questions[index];
+    }
+
+    button.addEventListener('click', () => {
+      questionBox.classList.remove('show');
+
+      setTimeout(() => {
+        questionBox.textContent = getRandomQuestion();
+        questionBox.classList.add('show');
+      }, 200);
+    });
+  </script>
+
+</body>
+</html>
